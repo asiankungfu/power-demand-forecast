@@ -1,0 +1,29 @@
+# 外形監視（30分ごと）。失敗すると GitHub からメールが届く。
+# 5分おきに叩いてサーバーを止めないようにする使い方は Render が控えるよう求めているので、間隔は30分にしている。
+# 2つを別のジョブにして、どちらが壊れたかを区別できるようにする：
+#   availability … サーバーが起動時間込みで60秒以内に応答するか（SLO①）
+#   freshness    … 予測が期限までにそろっているか（SLO②）
+name: monitor
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  availability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: ops/check.sh availability "${{ vars.APP_BASE_URL }}"
+  freshness:
+    needs: availability
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: ops/check.sh freshness "${{ vars.APP_BASE_URL }}"

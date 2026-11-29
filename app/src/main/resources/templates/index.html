@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('電力需要予測（東京エリア）')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+  <section class="day-nav">
+    <a class="btn" th:href="@{/(date=${prevDate})}" aria-label="前の日">&larr;</a>
+    <h1><span th:text="${#temporals.format(date, 'yyyy年M月d日（E）')}">2026年12月1日（火）</span></h1>
+    <a class="btn" th:href="@{/(date=${nextDate})}" aria-label="次の日">&rarr;</a>
+  </section>
+
+  <p class="meta">
+    東京エリアの需要（<span th:text="${day.unit}">万kW</span>）・30分ごと。
+    予測方法：<code th:text="${day.method} ?: 'まだ予測がありません'">-</code>
+  </p>
+
+  <div class="chart-box">
+    <canvas id="chart" th:attr="data-date=${date}" role="img"
+            aria-label="実績・本サービスの予測・東京電力の予測・1週間前の値の折れ線グラフ"></canvas>
+  </div>
+
+  <section class="cards">
+    <article class="card">
+      <h2>この日の誤差（MAPE）</h2>
+      <dl th:with="a=${day.accuracy}">
+        <dt>本サービス</dt>
+        <dd th:text="${a.model} != null ? ${#numbers.formatDecimal(a.model.mape, 1, 2)} + '%（' + ${a.model.slots} + 'コマ）' : '実績待ち'">-</dd>
+        <dt>1週間前の値</dt>
+        <dd th:text="${a.baselineLag7} != null ? ${#numbers.formatDecimal(a.baselineLag7.mape, 1, 2)} + '%' : '-'">-</dd>
+        <dt>東京電力の予測（参考）</dt>
+        <dd th:text="${a.tepcoForecast} != null ? ${#numbers.formatDecimal(a.tepcoForecast.mape, 1, 2)} + '%' : '-'">-</dd>
+      </dl>
+    </article>
+    <article class="card">
+      <h2>直近7日間の誤差（MAPE）</h2>
+      <dl th:with="a=${recent}">
+        <dt>本サービス</dt>
+        <dd th:text="${a.model} != null ? ${#numbers.formatDecimal(a.model.mape, 1, 2)} + '%（' + ${a.model.days} + '日）' : 'データ不足'">-</dd>
+        <dt>1週間前の値</dt>
+        <dd th:text="${a.baselineLag7} != null ? ${#numbers.formatDecimal(a.baselineLag7.mape, 1, 2)} + '%' : '-'">-</dd>
+        <dt>東京電力の予測（参考）</dt>
+        <dd th:text="${a.tepcoForecast} != null ? ${#numbers.formatDecimal(a.tepcoForecast.mape, 1, 2)} + '%' : '-'">-</dd>
+      </dl>
+      <p class="note">東京電力の予測は前日夕方に公表されるため、前日12時締めの本サービスより新しい情報を使えます。</p>
+    </article>
+  </section>
+
+  <details class="table-box">
+    <summary>48コマの数値を表で見る</summary>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>時刻</th><th>実績</th><th>本サービス</th><th>東京電力</th><th>1週間前</th><th>予報気温</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${day.slots}">
+          <td th:text="${s.start}">00:00</td>
+          <td th:text="${s.actual} ?: '-'">-</td>
+          <td th:text="${s.model} ?: '-'">-</td>
+          <td th:text="${s.tepcoForecast} ?: '-'">-</td>
+          <td th:text="${s.baselineLag7} ?: '-'">-</td>
+          <td th:text="${s.tempC} != null ? ${#numbers.formatDecimal(s.tempC, 1, 1)} + '℃' : '-'">-</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script th:src="@{/js/chart-page.js}"></script>
+</body>
+</html>

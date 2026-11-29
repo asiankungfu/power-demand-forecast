@@ -1,0 +1,21 @@
+# Render の Blueprint（構成をコードで管理する）。
+# 秘密情報は sync: false にして、値は Render のダッシュボードで入力する（このファイルには書かない）。
+services:
+  - type: web
+    name: power-demand-forecast
+    runtime: docker
+    plan: free
+    region: singapore            # DB（Neon）と同じシンガポールに置いて、往復の遅延を減らす
+    rootDir: app
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health/liveness
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL        # 例: jdbc:postgresql://<host>/<db>?sslmode=require
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: APP_SECURITY_ADMIN_KEY_SHA256
+        sync: false

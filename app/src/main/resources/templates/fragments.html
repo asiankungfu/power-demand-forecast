@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title}">電力需要予測</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:fragment="header" class="site-header">
+  <a class="brand" th:href="@{/}">電力需要予測</a>
+  <nav>
+    <a th:href="@{/}">予測</a>
+    <a th:href="@{/about}">このサービスについて</a>
+    <a th:href="@{/swagger-ui.html}">API</a>
+  </nav>
+</header>
+<footer th:fragment="footer" class="site-footer">
+  <p>
+    出典：東京電力パワーグリッド株式会社「でんき予報」（© TEPCO Power Grid, Inc.）／
+    <a href="https://open-meteo.com/" rel="noopener">Weather data by Open-Meteo.com</a>（CC BY 4.0）／
+    内閣府「国民の祝日」（公共データ利用規約 第1.0版）。データは加工して表示しています。
+  </p>
+  <p>学生の個人開発（非営利）です。予測値の正確さは保証しません。</p>
+</footer>
+</body>
+</html>

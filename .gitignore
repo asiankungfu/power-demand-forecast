@@ -1,0 +1,20 @@
+# 取得した元データは再配布しない（東京電力の利用条件）
+ml/data/
+*.zip
+
+# ビルド成果物
+app/target/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 秘密情報
+.env
+*.env
+.env.*
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store

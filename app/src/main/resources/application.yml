@@ -1,0 +1,77 @@
+# 共通設定。秘密情報（DB の接続先・パスワード、API キーのハッシュ）は書かず、環境変数で渡す。
+spring:
+  application:
+    name: power-forecast
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/power}
+    username: ${DATABASE_USERNAME:power}
+    password: ${DATABASE_PASSWORD:power}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:3}   # 無料のDB・小さいサーバー向けに少なく
+      connection-timeout: 30000               # Neon は休止から起きるまで数秒かかることがある
+  flyway:
+    enabled: true
+  web:
+    locale: ja_JP
+    locale-resolver: fixed
+  threads:
+    virtual:
+      enabled: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework   # Render のロードバランサ越しでも元の IP・https を正しく扱う
+  error:
+    include-stacktrace: never
+    include-message: never
+  shutdown: graceful
+
+app:
+  security:
+    admin-key-sha256: ${APP_SECURITY_ADMIN_KEY_SHA256:}
+  http:
+    user-agent: "power-demand-forecast/1.0 (student portfolio; non-commercial; https://github.com/asiankungfu)"
+    timeout: 30s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true          # /actuator/health/liveness と /readiness を使えるようにする
+      show-details: always     # 秘密情報は含まない（DB の状態と予測の鮮度だけ）
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db
+  health:
+    diskspace:
+      enabled: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: WARN
+---
+# 本番（Render）用：ログを JSON で出し、起動を少しでも速くする
+spring:
+  config:
+    activate:
+      on-profile: prod
+  main:
+    lazy-initialization: false
+logging:
+  structured:
+    format:
+      console: ecs

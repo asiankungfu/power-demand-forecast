@@ -1,0 +1,50 @@
+# 毎日の取り込みと予測。無料のサーバーは止まっていることがあるので、まず起こしてから実行する。
+# GitHub の定期実行は混雑時に数分〜数十分遅れることがある。実際の実行時刻はアプリの job_run に残る。
+name: daily-job
+
+on:
+  schedule:
+    - cron: "40 2 * * *"    # 11:40 JST：取り込み＋翌日の予測（締めの12:00より前）
+    - cron: "10 10 * * *"   # 19:10 JST：修正された実績と、東京電力の翌日予測の取り込み
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "daily または ingest"
+        default: daily
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-job
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_URL: ${{ vars.APP_BASE_URL }}
+      API_KEY: ${{ secrets.ADMIN_API_KEY }}
+      REQUEST_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wake up the server
+        run: ops/wake.sh "$BASE_URL"
+      - name: Run job
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then
+            if [ "${{ github.event.schedule }}" = "10 10 * * *" ]; then MODE=ingest; else MODE=daily; fi
+          fi
+          if [ "$MODE" = "ingest" ]; then
+            FROM=$(TZ=Asia/Tokyo date -d "-3 days" +%F); TO=$(TZ=Asia/Tokyo date -d "+1 day" +%F)
+            URL="$BASE_URL/api/v1/admin/jobs/ingest?from=$FROM&to=$TO"
+          else
+            URL="$BASE_URL/api/v1/admin/jobs/daily"
+          fi
+          echo "mode=$MODE request_id=$REQUEST_ID"
+          curl -fsS --retry 2 --retry-delay 20 --max-time 170 -X POST \
+            -H "X-API-Key: $API_KEY" -H "X-Request-Id: $REQUEST_ID" "$URL" | tee result.json
+          echo '### job result' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"; cat result.json >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"

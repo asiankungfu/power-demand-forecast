@@ -1,0 +1,31 @@
+# 監視の結果（monitor の実行履歴）から、SLO の達成率を集計する。
+name: slo-report
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"   # 毎週月曜 9:00 JST
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 集計する日数
+        default: "30"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Compute SLO
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          DAYS: ${{ github.event.inputs.days || '30' }}
+        run: python ops/slo_report.py >> "$GITHUB_STEP_SUMMARY"

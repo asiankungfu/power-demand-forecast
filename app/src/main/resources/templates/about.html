@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('このサービスについて')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="container prose">
+  <h1>このサービスについて</h1>
+  <p>東京エリアの翌日の電力需要を、30分ごとに予測する学生の個人開発です（非営利）。</p>
+
+  <h2>予測のしかた</h2>
+  <ul>
+    <li>前日12時の時点で手に入る情報だけを使います：2日前と1週間前の同じ時刻の実績、48時間前に出た予報気温、曜日・祝日・時刻。</li>
+    <li>学習は Python（線形回帰）で行い、予測の計算は Java で行います。両者で同じ結果になることをテストで確かめています。</li>
+    <li>入力が足りないときは「1週間前の同じ時刻の値」で代用し、そのことを予測方法の欄に表示します。</li>
+  </ul>
+
+  <h2>精度について</h2>
+  <p>評価の方法と結果は GitHub の <code>docs/evaluation/report.md</code> にあります。学習に使っていない期間で、ベースライン（2日前・1週間前の値）と比べています。</p>
+
+  <h2>データの出典と利用条件</h2>
+  <ul>
+    <li>東京電力パワーグリッド株式会社「でんき予報」エリア需要・発電情報（© TEPCO Power Grid, Inc.）。非営利かつ個人的な利用として、著作権表示を付けて利用しています。元のデータは再配布していません。</li>
+    <li><a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> の過去予報（CC BY 4.0）。気象庁のモデルを含みます。</li>
+    <li>内閣府「国民の祝日」CSV（公共データ利用規約 第1.0版）。</li>
+  </ul>
+  <p>権利者から指摘があった場合は、直ちに該当データの表示を停止します。</p>
+</main>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>
