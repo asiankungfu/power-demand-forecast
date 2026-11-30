@@ -9,3 +9,4 @@
 | 2026-11-30 | CI | 初回の CI で Java の結合テスト（Testcontainers）が「Docker が見つからない」で失敗。単体テスト23件は成功。脆弱性チェックは Trivy の Action のバージョンが見つからず失敗 | Docker の API バージョンを指定、Trivy を公式イメージで実行するよう修正 |
 | 2026-11-30 | CI | 結合テストは成功。Trivy が Maven Central から 429（アクセス過多）を受けて停止（脆弱性の検出ではない） | 先に Maven で依存を ~/.m2 にそろえ、Trivy はオフラインで読むよう変更 |
 | 2026-11-30 | CI | Trivy が HIGH/CRITICAL の脆弱性を14件検出（jackson・Tomcat・PostgreSQL JDBC・spring-webmvc） | jackson 2.21.7・Tomcat 10.1.59・PostgreSQL JDBC 42.7.12 に上書き。spring-webmvc の2件は修正版が Spring Framework 7（Spring Boot 4）にしかないため、影響がないことを確認して期限付きで受容（`.trivyignore`、期限 2027-01-31） |
+| 2026-11-30 | CI | 上記の対応後、CI（Java・Python・脆弱性・秘密情報）がすべて成功 | 公開の準備に進む |

@@ -44,6 +44,15 @@ cd ../app && mvn test               # Java 側で Python と同じ予測にな�
 
 `report.md` の数字は、README・ES に書く前に必ずこのファイルで確認する。
 
+## 2〜6 をまとめて行う（おすすめ）
+
+```bash
+bash scripts/deploy_on_mac.sh prepare                      # キー作成 → GitHub に登録 → Render に入れる値を1つずつコピー
+bash scripts/deploy_on_mac.sh finish https://<RenderのURL>  # URL 登録 → 初回のデータ投入 → 401 の確認 → 監視を起動
+```
+
+管理用 API キーは Mac のキーチェーン（`power-demand-forecast-admin-key`）にだけ保存する。以下は手で行う場合の手順。
+
 ## 2. 管理用 API キーを作る
 
 ```bash
