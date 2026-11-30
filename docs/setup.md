@@ -2,6 +2,20 @@
 
 ここに書いた操作は、アカウントや秘密情報を扱うので本人が行う。
 
+## まとめて実行する（おすすめ）
+
+次の1行で「実データの取得 → 評価 → README に結果を反映 → GitHub に Public で公開」まで進みます。
+途中で止まったら、表示されたメッセージ（`finish.log` にも残ります）を Claude に貼ってください。
+
+```bash
+bash scripts/finish_on_mac.sh
+```
+
+必要なもの：Python 3.11 以上。GitHub に自動で公開するには `gh`（`brew install gh && gh auth login`）。
+Maven と Docker があれば Java のテストも手元で実行し、無ければ GitHub の CI に任せます。
+
+以下は1つずつ手で行う場合の手順です。
+
 ## 0. 手元で動かす（Mac）
 
 必要なもの：Java 17、Maven、Docker Desktop、Python 3.11 以上

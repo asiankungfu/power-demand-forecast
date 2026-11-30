@@ -1,0 +1,7 @@
+# gitleaks の設定：既定のルールを使い、テスト用の架空のキーだけを対象外にする
+[extend]
+useDefault = true
+
+[allowlist]
+description = "テストコード内の架空の API キーとそのハッシュ（本番では使っていない）"
+paths = ['''app/src/test/.*''']

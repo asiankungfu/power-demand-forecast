@@ -18,3 +18,7 @@ __pycache__/
 .vscode/
 *.iml
 .DS_Store
+
+# Python の仮想環境・実行ログ
+.venv/
+finish.log
