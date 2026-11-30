@@ -58,11 +58,19 @@ jobs:
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Trivy が Maven Central に直接問い合わせると、共有 IP からのアクセス過多で 429 になることがある。
+      # 先に Maven で依存ライブラリを ~/.m2 にそろえ、Trivy にはそれを読ませて外部には問い合わせない。
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Resolve Maven dependencies into the local cache
+        run: mvn -B -ntp -q -f app/pom.xml dependency:resolve dependency:resolve-plugins
       - name: Dependency vulnerability scan (Trivy, HIGH/CRITICAL で失敗)
-        # Action のバージョン指定に左右されないよう、公式の Docker イメージで実行する
         run: |
-          docker run --rm -v "$PWD:/src" aquasec/trivy:latest fs --scanners vuln \
-            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
+          docker run --rm -v "$PWD:/src" -v "$HOME/.m2:/root/.m2" aquasec/trivy:latest fs \
+            --scanners vuln --offline-scan --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
