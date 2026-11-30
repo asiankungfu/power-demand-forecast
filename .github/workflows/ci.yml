@@ -70,7 +70,7 @@ jobs:
       - name: Dependency vulnerability scan (Trivy, HIGH/CRITICAL で失敗)
         run: |
           docker run --rm -v "$PWD:/src" -v "$HOME/.m2:/root/.m2" aquasec/trivy:latest fs \
-            --scanners vuln --offline-scan --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
+            --scanners vuln --offline-scan --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /src/.trivyignore --exit-code 1 /src
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

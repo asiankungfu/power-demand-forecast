@@ -1,0 +1,12 @@
+# Trivy で検出されたが、修正版に上げられないため期限付きで受容する脆弱性。
+# 期限（exp）を過ぎると CI が再び失敗し、対応を強制する。
+# 背景: Spring Boot 3.5 / Spring Framework 6.2 は 2026-06-30 で OSS サポート終了。
+#       修正版は Spring Framework 7.0.9（Spring Boot 4）にしかない。移行計画は docs/design.md 9章。
+
+# spring-webmvc: XsltView を使い、かつ "/**" のマッピングと暗黙のビュー名が重なる場合の SSRF/RCE。
+# Spring の評価は MEDIUM。本アプリのビューは Thymeleaf のみで XsltView を使っていない。
+CVE-2026-47884 exp:2027-01-31
+
+# spring-webmvc: SSE（Server-Sent Events）でビューの断片を返す場合の問題。Spring の評価は LOW。
+# 本アプリは SSE を使っていない。
+CVE-2026-47890 exp:2027-01-31

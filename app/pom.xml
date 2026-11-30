@@ -20,6 +20,10 @@
     <properties>
         <java.version>17</java.version>
         <springdoc.version>2.8.17</springdoc.version>
+        <!-- Trivy で検出された脆弱性の修正版に上書き（2026-11-30）。理由は docs/ops/log.md -->
+        <jackson-bom.version>2.21.7</jackson-bom.version>
+        <tomcat.version>10.1.59</tomcat.version>
+        <postgresql.version>42.7.12</postgresql.version>
     </properties>
 
     <dependencies>
