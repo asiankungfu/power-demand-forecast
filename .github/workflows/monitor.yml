@@ -18,12 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: ops/check.sh availability "${{ vars.APP_BASE_URL }}"
   freshness:
     needs: availability
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: ops/check.sh freshness "${{ vars.APP_BASE_URL }}"

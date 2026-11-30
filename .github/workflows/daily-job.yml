@@ -28,7 +28,7 @@ jobs:
       API_KEY: ${{ secrets.ADMIN_API_KEY }}
       REQUEST_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Wake up the server
         run: ops/wake.sh "$BASE_URL"
       - name: Run job
