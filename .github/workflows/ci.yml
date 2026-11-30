@@ -26,7 +26,7 @@ jobs:
         run: mvn -B -ntp verify
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: jacoco-report
           path: app/target/site/jacoco/
