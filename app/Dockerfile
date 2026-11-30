@@ -8,7 +8,7 @@ COPY src/ src/
 RUN mvn -q -B -DskipTests package && cp target/power-forecast-*.jar /app.jar
 
 # ---- 実行用（JRE だけの小さいイメージ）----
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:25-jre
 RUN useradd --system --uid 10001 app
 USER app
 COPY --from=build /app.jar /app/app.jar
