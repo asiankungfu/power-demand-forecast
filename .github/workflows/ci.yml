@@ -16,8 +16,8 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -26,7 +26,7 @@ jobs:
         run: mvn -B -ntp verify
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: jacoco-report
           path: app/target/site/jacoco/
@@ -38,8 +38,8 @@ jobs:
       run:
         working-directory: ml
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -51,23 +51,19 @@ jobs:
     name: 脆弱性・秘密情報のチェック
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Secret scan (gitleaks)
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Dependency vulnerability scan (Trivy, HIGH/CRITICAL で失敗)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          scanners: vuln
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
-      - uses: actions/setup-python@v5
+        # Action のバージョン指定に左右されないよう、公式の Docker イメージで実行する
+        run: |
+          docker run --rm -v "$PWD:/src" aquasec/trivy:latest fs --scanners vuln \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Python dependency audit (pip-audit)

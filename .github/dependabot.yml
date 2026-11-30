@@ -1,8 +1,13 @@
 version: 2
 updates:
+  # Java 17・Spring Boot 3 系に固定している。メジャー更新（Spring Boot 4、JDK 25 など）は
+  # 動作確認と設計の見直しが要るので自動では提案させず、計画して手で上げる。
   - package-ecosystem: maven
     directory: /app
     schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: pip
     directory: /ml
     schedule: { interval: weekly }
@@ -12,3 +17,6 @@ updates:
   - package-ecosystem: docker
     directory: /app
     schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
