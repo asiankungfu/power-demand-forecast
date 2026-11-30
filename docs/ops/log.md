@@ -6,3 +6,4 @@
 |---|---|---|---|
 | 2026-11-29 | 構築 | Oracle Cloud の登録で「続行」が押せず登録できなかった（2回） | 原因の候補（hCaptcha の読み込み失敗など）を切り分けたが解決せず、構成を見直した |
 | 2026-11-30 | 構築 | 構成を Render ＋ Neon ＋ GitHub Actions に変更 | `docs/design.md` の判断の記録を参照 |
+| 2026-11-30 | CI | 初回の CI で Java の結合テスト（Testcontainers）が「Docker が見つからない」で失敗。単体テスト23件は成功。脆弱性チェックは Trivy の Action のバージョンが見つからず失敗 | Docker の API バージョンを指定、Trivy を公式イメージで実行するよう修正 |
