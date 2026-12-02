@@ -34,6 +34,10 @@ def main() -> None:
     repo = os.environ["REPO"]
     days = int(os.environ.get("DAYS", "30"))
     since = datetime.now(timezone.utc) - timedelta(days=days)
+    # 公開前の監視結果（URL 未設定での失敗など）を SLO に含めないよう、公開時刻より前は数えない
+    start = os.environ.get("SLO_START", "").strip()
+    if start:
+        since = max(since, datetime.fromisoformat(start.replace("Z", "+00:00")))
     s = requests.Session()
     s.headers.update({"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
                       "Accept": "application/vnd.github+json"})

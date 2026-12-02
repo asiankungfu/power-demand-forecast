@@ -21,6 +21,8 @@ concurrency:
 
 jobs:
   run:
+    # 公開前（APP_BASE_URL が未設定）は動かさない
+    if: ${{ vars.APP_BASE_URL != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

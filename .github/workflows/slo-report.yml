@@ -28,4 +28,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           DAYS: ${{ github.event.inputs.days || '30' }}
+          SLO_START: ${{ vars.SLO_START }}   # 公開した時刻。これより前の監視結果は集計しない
         run: python ops/slo_report.py >> "$GITHUB_STEP_SUMMARY"

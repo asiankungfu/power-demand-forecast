@@ -97,6 +97,10 @@ finish() {
   step "1/6 GitHub に URL を登録"
   gh variable set APP_BASE_URL --body "$BASE_URL" >/dev/null
   echo "Variables に APP_BASE_URL=$BASE_URL を登録しました"
+  if [ -z "$(gh variable get SLO_START 2>/dev/null || true)" ]; then
+    gh variable set SLO_START --body "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >/dev/null
+    echo "Variables に SLO_START（SLO の集計開始時刻）を登録しました"
+  fi
 
   step "2/6 サーバーを起こす"
   bash ops/wake.sh "$BASE_URL" || die "サーバーが起動しませんでした。Render の Logs を Claude に貼ってください。"

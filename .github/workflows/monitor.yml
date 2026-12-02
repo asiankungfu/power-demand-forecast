@@ -3,6 +3,7 @@
 # 2つを別のジョブにして、どちらが壊れたかを区別できるようにする：
 #   availability … サーバーが起動時間込みで60秒以内に応答するか（SLO①）
 #   freshness    … 予測が期限までにそろっているか（SLO②）
+# 公開前（APP_BASE_URL が未設定）はジョブをスキップする。失敗にせず、SLO の集計からも外れる。
 name: monitor
 
 on:
@@ -15,6 +16,7 @@ permissions:
 
 jobs:
   availability:
+    if: ${{ vars.APP_BASE_URL != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -22,6 +24,7 @@ jobs:
       - run: ops/check.sh availability "${{ vars.APP_BASE_URL }}"
   freshness:
     needs: availability
+    if: ${{ vars.APP_BASE_URL != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
