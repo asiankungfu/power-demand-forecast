@@ -38,7 +38,7 @@ prepare() {
   if [ -z "$KEY" ]; then
     KEY="$(openssl rand -hex 32)"
     security add-generic-password -a "$USER" -s "$SERVICE" -w "$KEY"
-    echo "新しく作りました（キーチェーン「$SERVICE」）"
+    echo "新しく作りました（キーチェーン「${SERVICE}」）"
   else
     echo "キーチェーンにあるキーを使います"
   fi
@@ -107,7 +107,7 @@ finish() {
 
   step "3/6 キーなしで管理用 API を呼ぶと拒否されるか"
   code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 -X POST "$BASE_URL/api/v1/admin/jobs/daily" || true)
-  echo "status=$code（401 なら正しい）"
+  echo "status=${code}（401 なら正しい）"
   [ "$code" = "401" ] || die "401 になりませんでした。"
 
   step "4/6 直近30日分のデータを取り込む（数分かかります）"
