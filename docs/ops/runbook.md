@@ -2,10 +2,10 @@
 
 GitHub Actions の monitor・daily-job が失敗すると、GitHub からメールが届く。まず「どのジョブが失敗したか」で切り分ける。
 
-## A. monitor / availability が失敗（サーバーが60秒以内に応答しない）
+## A. monitor / availability が失敗（サーバーが起動待ち込みで180秒以内に応答しない）
 
 1. Actions の実行ログで `status=` と `time_total` を見る
-   - `status=000`：接続できていない。起動に60秒以上かかったか、サーバーが落ちている
+   - `status=000`：接続できていない。起動に180秒以上かかったか、サーバーが落ちている（サマリーに何回目・何秒で止まったかが出る）
    - `status=5xx`：アプリは動いているがエラー
 2. Render のダッシュボードで Events（デプロイ・再起動の履歴）と Logs を見る
    - 起動中に止まっている → 直前のデプロイを疑う。`Rollback` で1つ前に戻す

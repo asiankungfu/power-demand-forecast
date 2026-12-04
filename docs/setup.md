@@ -94,7 +94,7 @@ curl -fsS -X POST -H "X-API-Key: $KEY" "$APP_BASE_URL/api/v1/admin/jobs/ingest?f
 curl -fsS -X POST -H "X-API-Key: $KEY" "$APP_BASE_URL/api/v1/admin/jobs/daily"
 ```
 
-その後は GitHub Actions の daily-job が毎日動く。monitor は30分ごと、slo-report は毎週月曜に動く。
+その後は GitHub Actions の daily-job が毎日動く（朝4回・夜2回の予定）。monitor は30分ごとの予定、slo-report は毎週月曜に動く。GitHub の定期実行は間引かれることがある。
 
 ## 7. 公開前の確認
 

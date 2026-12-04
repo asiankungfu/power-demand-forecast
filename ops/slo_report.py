@@ -1,6 +1,6 @@
 """monitor ワークフローの実行履歴から SLO の達成率を出す（GitHub API を使う）。
 
-- availability ジョブの成功率 … SLO①（起動時間込みで60秒以内に応答）
+- availability ジョブの成功率 … SLO①（起動待ち込みで180秒以内に応答）
 - freshness ジョブの成功率    … SLO②（予測が期限までにそろっている）
 スキップ・キャンセルされた回は分母に入れず、その回数も別に出す（数字を良く見せないため）。
 """
@@ -57,7 +57,8 @@ def main() -> None:
         other = sum(c.values()) - ok - ng
         rate = f"{ok / (ok + ng) * 100:.2f}%" if ok + ng else "データなし"
         print(f"| {name} | {SLO_TARGETS[name]}% | {rate} | {ok} | {ng} | {other} |")
-    print("\n監視は30分間隔のため、30分未満の停止は検知できないことがあります。")
+    print(f"\n監視は30分ごとの予定だが、GitHub の定期実行は間引かれることがある。"
+          f"この期間に実際に測れた回数は上の「成功＋失敗」の数（{days}日 × 48回 = {days * 48}回が予定）。")
 
 
 if __name__ == "__main__":
