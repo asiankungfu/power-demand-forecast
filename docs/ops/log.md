@@ -16,4 +16,4 @@
 | 2026-12-03〜12-04 | 監視 | 公開後の定期 monitor が2回とも約1分で失敗。公開作業の wake でも1回目（60秒）がタイムアウトし2回目で 200 だったことから、止まっていたサーバーの起動に60秒以上かかり SLO①の上限（60秒）を超えたと判断 | 上限を180秒に見直し、かかった秒数を毎回記録。定義を変えたので SLO_START を変更時刻に更新 |
 | 2026-11-30〜12-04 | 監視 | GitHub の定期実行が予定どおり動かない。monitor は30分ごとの予定が1日1回程度、daily-job は1日2回の予定が1回の日があり、11:40 の予定分の通知が17:06 に届いた日もあった | daily-job を朝4回・夜2回に増やして取りこぼしに備える。12時を過ぎて予測を作った場合は警告を出す。SLO レポートに実際に測れた回数を出す |
 | 2026-12-24 | 障害 | 東京電力の月別 ZIP が海外（Render・GitHub Actions）から 403 になり、実績が 12-07 で止まって 12-15 以降の予測が作れなかった（`docs/ops/incidents/2026-12-24-tepco-zip-403.md`） | ZIP を受け取る管理用 API と、Mac から送るスクリプトを追加。wake.sh の待ち時間を修正 |
-| 2026-12-24 | CI | Trivy が新たに4件を検出（Tomcat の RewriteValve、spring-beans・spring-web・spring-webmvc） | Tomcat を 10.1.62 に上書き。Spring の3件は修正版が Spring Framework 7 にしかないため別に判断する |
+| 2026-12-24 | CI | Trivy が新たに4件を検出（Tomcat の RewriteValve、spring-beans・spring-web・spring-webmvc） | Tomcat を 10.1.62 に上書き。Spring の3件は修正版が Spring Framework 7 にしかなく、本アプリの使い方では影響しないため期限付きで受容（`.trivyignore`、期限 2027-01-31） |

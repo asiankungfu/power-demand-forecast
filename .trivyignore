@@ -10,3 +10,15 @@ CVE-2026-47884 exp:2027-01-31
 # spring-webmvc: SSE（Server-Sent Events）でビューの断片を返す場合の問題。Spring の評価は LOW。
 # 本アプリは SSE を使っていない。
 CVE-2026-47890 exp:2027-01-31
+
+# 以下3件は 2026-12-24 に検出。修正版は同じく Spring Framework 7.0.9 にしかない。
+# spring-web: WebFlux を Jetty で動かす場合に Cookie の SameSite 属性が付かない問題。
+# 本アプリは Spring MVC＋Tomcat で、WebFlux も Jetty も使っていない。
+CVE-2026-47889 exp:2027-01-31
+
+# spring-webmvc: SSE（Server-Sent Events）でストリームが壊れる問題。本アプリは SSE を使っていない。
+CVE-2026-59313 exp:2027-01-31
+
+# spring-beans: データバインディングでリストが際限なく伸びるサービス停止（DoS）。
+# 本アプリの API は日付・数値などの単純な値だけを受け取り、リストへのバインディング（@ModelAttribute など）を使っていない。
+CVE-2026-59282 exp:2027-01-31
