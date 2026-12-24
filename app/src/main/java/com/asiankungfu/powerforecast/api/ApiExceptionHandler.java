@@ -3,6 +3,7 @@ package com.asiankungfu.powerforecast.api;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -23,7 +24,8 @@ public class ApiExceptionHandler {
         return ProblemDetail.forStatusAndDetail(e.getStatusCode(), e.getReason());
     }
 
-    @ExceptionHandler({MethodArgumentTypeMismatchException.class, IllegalArgumentException.class})
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class, IllegalArgumentException.class,
+            HttpMessageNotReadableException.class})
     public ProblemDetail handleBadRequest(Exception e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "入力の形式が正しくありません");
     }

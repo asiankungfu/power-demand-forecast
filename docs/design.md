@@ -22,8 +22,12 @@ flowchart TB
   N[(Neon PostgreSQL<br>シンガポール)]
   G[GitHub Actions<br>CI・定期実行・監視・SLO集計]
   P[Python（手元）<br>学習・評価・係数の書き出し]
+  MAC[Mac（日本の回線）<br>東京電力の月別ZIPを取得して送る]
   U[利用者<br>PC・スマホ]
-  T & O & H --> A
+  T -- 当日・翌日の予測CSV --> A
+  T -- 月別ZIP（実績） --> MAC
+  MAC -- 管理用API（APIキー） --> A
+  O & H --> A
   A <--> N
   G -- 管理用API（APIキー） --> A
   G -- 失敗時 --> M[メール通知]
@@ -82,6 +86,7 @@ public interface TimeSeriesSource {
 - `IngestionService` は `List<TimeSeriesSource>` を受け取って順に呼ぶだけで、具体的な取得先を知らない。取得先を増やすときはクラスを1つ追加して Bean にすればよい
 - 1つの取得先が失敗しても他は続け、失敗した取得先と理由を結果とログに残す
 - HTTP の部分は `HttpFetcher` に分けてあり、テストでは偽物に差し替えてネットワークなしで確かめる
+- 東京電力の月別 ZIP（実績）は海外から取ると 403 で拒否されるため（2026-12 に確認）、日本の回線にある Mac で取得し、管理用 API（`import-tepco-zip`）で送る。読み方と保存のしかたはサーバーが自分で取った場合と同じ（`TepcoMonthlyZipSource.parseZip`）。サーバー側の取得も残してあり、403 は取り込みの失敗として記録される
 - DB の `observation` テーブルは `series` 列（文字列）で種類を分ける汎用の形なので、電力以外のデータもテーブルを変えずに入る
 
 ## 5. データモデル
@@ -105,6 +110,7 @@ public interface TimeSeriesSource {
 | POST | `/api/v1/admin/jobs/daily` | ADMIN | 取り込み＋翌日の予測 |
 | POST | `/api/v1/admin/jobs/ingest?from&to` | ADMIN | 期間を指定して取り込み |
 | POST | `/api/v1/admin/jobs/forecast?date` | ADMIN | 指定日の予測を作り直す |
+| POST | `/api/v1/admin/jobs/import-tepco-zip` | ADMIN | 東京電力の月別 ZIP を受け取って取り込む（本文に ZIP、5MB まで） |
 | GET | `/api/v1/admin/audit-logs` | ADMIN | 操作ログ |
 | GET | `/actuator/health`, `/liveness`, `/readiness` | 公開 | ヘルスチェック |
 
@@ -156,6 +162,7 @@ Render の無料枠は15分アクセスが無いとスリープし、起動に60
 
 - 08:10・09:40・11:10・11:40 JST：取り込み＋翌日の予測（締めの12:00までに4回。どれか1回動けばよい）
 - 19:10・21:10 JST：修正された実績と東京電力の翌日予測の取り込み
+- 07:30・10:30 JST：Mac（`scripts/push_tepco_on_mac.sh`、launchd）が東京電力の月別 ZIP を送り、翌日の予測を作る。Mac がスリープ中だった回は起きたときに1回動く
 - GitHub の定期実行は間引かれたり数時間遅れたりする（2026-12 に観測）。12時を過ぎて予測を作った場合は警告を出す。実際の実行時刻は job_run に残る
 
 ## 9. 設計の判断の記録
@@ -172,3 +179,4 @@ Render の無料枠は15分アクセスが無いとスリープし、起動に60
 | 2026-11-30 | spring-webmvc の脆弱性2件（CVE-2026-47884・CVE-2026-47890）を期限付きで受容し、Spring Boot 4 へ移行する | Spring Boot 3.5 は2026年6月30日でOSSサポートが終わり、修正版は Spring Framework 7 にしかない。前者は XsltView、後者は SSE とビューの組み合わせでしか起きず、本アプリはどちらも使っていない。受容の期限を 2027-01-31 とし、それまでに Spring Boot 4.1 へ移行する |
 | 2026-12-04 | SLO①の上限を60秒から180秒に見直し、集計を数え直す | 公開後の実測で、止まっていたサーバーの起動だけで60秒を超えた。届かない目標のまま失敗を数えても改善につながらないため。起動にかかった秒数は毎回記録し続ける |
 | 2026-12-04 | daily-job の予定を1日2回から6回（朝4回・夜2回）に増やした | GitHub の定期実行が間引かれ、数時間遅れる例も観測したため。ジョブは何度実行しても結果が同じになるので、回数を増やしても害がない |
+| 2026-12-24 | 東京電力の月別 ZIP（実績）を、日本の回線にある Mac で取得してアプリに送る形にした | 12/8 ごろから、Render（シンガポール）と GitHub Actions（アメリカ）からの取得が 403 で拒否されるようになった。日本の回線からは取れる。海外からの取得を東京電力が止めていると判断し、回り道（プロキシなど）はせず、通常の利用者と同じ日本からの取得にした。Mac が動いていないと実績が入らないので、代用（ベースライン）が出たら daily-job で警告する |

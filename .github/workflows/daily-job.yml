@@ -63,3 +63,17 @@ jobs:
             -H "X-API-Key: $API_KEY" -H "X-Request-Id: $REQUEST_ID" "$URL" | tee result.json
           echo '### job result' >> "$GITHUB_STEP_SUMMARY"
           echo '```json' >> "$GITHUB_STEP_SUMMARY"; cat result.json >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+          # 取り込みの一部が失敗しても応答は 200 なので、失敗と代用（ベースライン）を警告として目に見えるようにする。
+          # tepco-monthly-zip の 403 は想定どおり（海外からは取れないので Mac から送っている。scripts/push_tepco_on_mac.sh）
+          python3 - <<'PY'
+          import json
+          d = json.load(open("result.json"))
+          ingest = d.get("ingest", d)
+          for f in ingest.get("failures", []):
+              if f.startswith("tepco-monthly-zip: HTTP 403"):
+                  continue
+              print(f"::warning::取り込みに失敗：{f}")
+          fallback = d.get("forecast", {}).get("fallbackSlots", 0)
+          if fallback:
+              print(f"::warning::入力が足りず、{fallback}コマをベースラインで代用しました（Mac からの実績の送信が止まっていないか確認）")
+          PY

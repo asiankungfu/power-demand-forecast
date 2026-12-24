@@ -51,7 +51,17 @@ bash scripts/deploy_on_mac.sh prepare                      # キー作成 → Gi
 bash scripts/deploy_on_mac.sh finish https://<RenderのURL>  # URL 登録 → 初回のデータ投入 → 401 の確認 → 監視を起動
 ```
 
-管理用 API キーは Mac のキーチェーン（`power-demand-forecast-admin-key`）にだけ保存する。以下は手で行う場合の手順。
+管理用 API キーは Mac のキーチェーン（`power-demand-forecast-admin-key`）にだけ保存する。
+
+東京電力の月別 ZIP（実績）は海外のサーバーからは取れないので、公開後に Mac から送る定期実行を設定する（毎日 07:30・10:30）。
+
+```bash
+bash scripts/push_tepco_on_mac.sh install                     # 定期実行を設定
+bash scripts/push_tepco_on_mac.sh run                         # 今すぐ1回送る
+bash scripts/push_tepco_on_mac.sh backfill 2026-12-08 2026-12-25  # 止まっていた期間を取り直す
+```
+
+以下は手で行う場合の手順。
 
 ## 2. 管理用 API キーを作る
 

@@ -5,6 +5,7 @@ import com.asiankungfu.powerforecast.persistence.HolidayRepository;
 import com.asiankungfu.powerforecast.persistence.ObservationRepository;
 import com.asiankungfu.powerforecast.source.HolidaySource;
 import com.asiankungfu.powerforecast.source.SourceException;
+import com.asiankungfu.powerforecast.source.TepcoMonthlyZipSource;
 import com.asiankungfu.powerforecast.source.TimeSeriesSource;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -58,6 +59,25 @@ public class IngestionService {
         return new Summary(from, to, saved, failures);
     }
 
+    /**
+     * 外から送られた東京電力の月別 ZIP を取り込む。
+     *
+     * <p>東京電力は海外（Render・GitHub Actions）からの ZIP の取得を 403 で拒否するため
+     * （2026-12 に確認）、日本の回線にある Mac で取得した ZIP をこの経路で受け取る。
+     * 中身の読み方と保存のしかたは、サーバー自身が取得した場合と同じにする。
+     */
+    public ZipImport importTepcoZip(byte[] zip) {
+        List<Observation> rows = TepcoMonthlyZipSource.parseZip(zip);
+        if (rows.isEmpty()) {
+            throw new SourceException("東京電力の需要データが入っていない ZIP です");
+        }
+        LocalDate from = rows.stream().map(Observation::date).min(LocalDate::compareTo).orElseThrow();
+        LocalDate to = rows.stream().map(Observation::date).max(LocalDate::compareTo).orElseThrow();
+        int saved = observations.upsert(rows, TepcoMonthlyZipSource.NAME);
+        log.info("ZIP を取り込みました from={} to={} saved={}", from, to, saved);
+        return new ZipImport(from, to, saved);
+    }
+
     public int refreshHolidays() {
         try {
             return holidays.replaceAll(holidaySource.fetch());
@@ -76,5 +96,8 @@ public class IngestionService {
         public boolean hasFailures() {
             return !failures.isEmpty();
         }
+    }
+
+    public record ZipImport(LocalDate from, LocalDate to, int saved) {
     }
 }
