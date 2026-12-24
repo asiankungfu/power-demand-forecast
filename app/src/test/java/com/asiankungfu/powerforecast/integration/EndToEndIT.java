@@ -27,6 +27,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
@@ -130,6 +131,32 @@ class EndToEndIT {
                 .isEqualTo("DOWN");
         ResponseEntity<JsonNode> liveness = rest.getForEntity("/actuator/health/liveness", JsonNode.class);
         assertThat(liveness.getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
+    @Test
+    void uploadedTepcoZipIsStoredLikeFetchedOne() {
+        // 東京電力は海外からの ZIP の取得を拒否するので、日本の回線で取った ZIP を送って取り込む
+        byte[] zip = Fixtures.monthZip(LocalDate.of(2026, 12, 1), 3);
+        HttpHeaders h = adminHeaders();
+        h.setContentType(MediaType.parseMediaType("application/zip"));
+        ResponseEntity<JsonNode> res = rest.exchange("/api/v1/admin/jobs/import-tepco-zip", HttpMethod.POST,
+                new HttpEntity<>(zip, h), JsonNode.class);
+        assertThat(res.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(res.getBody().path("from").asText()).isEqualTo("2026-12-01");
+        assertThat(res.getBody().path("to").asText()).isEqualTo("2026-12-03");
+
+        Integer actual = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM observation WHERE series = 'tepco_actual' AND target_date = DATE '2026-12-03'",
+                Integer.class);
+        assertThat(actual).isEqualTo(48);
+        Integer jobs = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM job_run WHERE job_name = 'import-tepco-zip' AND status = 'SUCCEEDED'", Integer.class);
+        assertThat(jobs).isEqualTo(1);
+
+        // ZIP でないものは 400 で断る
+        ResponseEntity<String> bad = rest.exchange("/api/v1/admin/jobs/import-tepco-zip", HttpMethod.POST,
+                new HttpEntity<>("not a zip".getBytes(), h), String.class);
+        assertThat(bad.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test

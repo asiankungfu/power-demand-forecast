@@ -47,6 +47,10 @@ public class DailyJobService {
         return recorder.run("ingest", () -> ingestion.ingest(from, to));
     }
 
+    public IngestionService.ZipImport runImportTepcoZip(byte[] zip) {
+        return recorder.run("import-tepco-zip", () -> ingestion.importTepcoZip(zip));
+    }
+
     public ForecastService.Result runForecast(LocalDate target) {
         return recorder.run("forecast", () -> forecasts.forecast(target));
     }

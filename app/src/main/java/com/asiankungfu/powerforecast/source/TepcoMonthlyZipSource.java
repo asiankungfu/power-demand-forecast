@@ -41,9 +41,12 @@ public class TepcoMonthlyZipSource implements TimeSeriesSource {
         this.urlTemplate = props.tepco().monthlyZipUrl();
     }
 
+    /** 取得先の名前。DB の method 列にも入る。 */
+    public static final String NAME = "tepco-monthly-zip";
+
     @Override
     public String name() {
-        return "tepco-monthly-zip";
+        return NAME;
     }
 
     @Override
@@ -76,7 +79,8 @@ public class TepcoMonthlyZipSource implements TimeSeriesSource {
         return Optional.empty();
     }
 
-    static List<Observation> parseZip(byte[] raw) {
+    /** ZIP の中身を読む。手元の Mac から送られた ZIP の取り込み（管理用 API）でも使う。 */
+    public static List<Observation> parseZip(byte[] raw) {
         List<Observation> result = new ArrayList<>();
         try (ZipInputStream zin = new ZipInputStream(new ByteArrayInputStream(raw))) {
             ZipEntry entry;

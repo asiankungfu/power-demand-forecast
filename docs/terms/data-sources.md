@@ -20,6 +20,7 @@
 - ファイル：`https://www4.tepco.co.jp/forecast/html/images/AREA_YYYYMM.zip`、`AREA_ONCE_YOSOKU.csv`
 - 規約：https://www.tepco.co.jp/legal/index-j.html（サイトのご利用にあたって）、https://www.tepco.co.jp/info/rep-j.html（転載申請）
 - 利用の根拠：転載申請ページには、非営利かつ個人的な利用であれば著作権表示を付けることを条件に申請は要らないと書かれている。一方でサイト規約には、個人の私的利用を超える使用には事前の書面承諾が要るとも書かれているため、非営利・個人の学習目的の範囲に限り、著作権表示を付けて利用する。機械的な取得を禁止・制限する記載は見当たらなかった。
+- 取得元：月別 ZIP は海外の回線から取ると 403 で拒否される（2026-12-24 に確認。Render・GitHub Actions のどちらも 403、日本の回線からは 200。当日・翌日の CSV は海外からも取れる）。そのため月別 ZIP は日本の回線にある Mac で1日2回取得し、アプリに送る（`scripts/push_tepco_on_mac.sh`）。拒否を避けるための回り道（海外からのプロキシ経由など）はしない
 - 表示：「出典：東京電力パワーグリッド株式会社『でんき予報』（© TEPCO Power Grid, Inc.）」
 
 ### Open-Meteo（Previous Runs API）

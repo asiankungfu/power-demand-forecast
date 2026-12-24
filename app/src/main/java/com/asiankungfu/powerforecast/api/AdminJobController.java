@@ -5,6 +5,7 @@ import com.asiankungfu.powerforecast.forecast.ForecastService;
 import com.asiankungfu.powerforecast.ingest.DailyJobService;
 import com.asiankungfu.powerforecast.ingest.IngestionService;
 import com.asiankungfu.powerforecast.persistence.AuditLogRepository;
+import com.asiankungfu.powerforecast.source.SourceException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,6 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,6 +34,9 @@ public class AdminJobController {
 
     /** 1回の取り直しで指定できる最大日数（提供元へ一度に大量アクセスしないため）。 */
     static final long MAX_BACKFILL_DAYS = 1_900;
+
+    /** 受け取る ZIP の上限。1か月分はおよそ 80KB なので、十分に余裕を持たせた値。 */
+    static final int MAX_ZIP_BYTES = 5 * 1024 * 1024;
 
     private final DailyJobService jobs;
     private final AuditLogRepository auditLogs;
@@ -58,6 +63,20 @@ public class AdminJobController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "期間の指定が正しくありません");
         }
         return jobs.runIngest(from, to);
+    }
+
+    @PostMapping(path = "/jobs/import-tepco-zip", consumes = {"application/zip", "application/octet-stream"})
+    @Audited(action = "job.import-tepco-zip")
+    @Operation(summary = "東京電力の月別 ZIP を受け取って取り込む（日本の回線から取得したもの）")
+    public IngestionService.ZipImport importTepcoZip(@RequestBody byte[] zip) {
+        if (zip.length == 0 || zip.length > MAX_ZIP_BYTES) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ZIP の大きさが正しくありません");
+        }
+        try {
+            return jobs.runImportTepcoZip(zip);
+        } catch (SourceException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "東京電力の ZIP として読めませんでした");
+        }
     }
 
     @PostMapping("/jobs/forecast")

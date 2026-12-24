@@ -18,6 +18,7 @@ GitHub Actions の monitor・daily-job が失敗すると、GitHub からメー�
 1. `GET /api/v1/status` で `latestForecastDate` と `recentJobs` を見る
 2. daily-job の実行ログで、管理用 API の応答（`ingest.failures`）を確認する
    - `tepco-monthly-zip: HTTP 404` → 東京電力側の更新が遅れている。19:10 の取り込みで回復するか待つ
+   - `tepco-monthly-zip: HTTP 403` → 想定どおり（海外からは取れない）。実績は Mac から送っている。`/api/v1/status` の `latestActualDate` が前日より古ければ、Mac の送信が止まっている。ログ（`~/Library/Logs/power-demand-forecast-tepco-push.log`）を見て、`bash scripts/push_tepco_on_mac.sh run` を手で実行する。何日も止まっていたら `backfill 開始日 終了日` で取り直す
    - `open-meteo-temperature: ...` → 気温が取れず、ベースラインで代用されている（`fallbackSlots` が増える）
 3. 手動で再実行する：Actions → daily-job → Run workflow（mode=daily）
 4. 東京電力のメンテナンス（でんき予報のお知らせ欄）と重なっていないかも確認する
